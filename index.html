@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07050f">
+  <title>CODE LAB – تجربة الرقص ثلاثية الأبعاد</title>
+  <meta name="description" content="CODE LAB 3D Dance Experience">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c3aed'/%3E%3Cpath d='M12 10l-6 6 6 6M20 10l6 6-6 6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved theme and language direction before the first paint.
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('codelab.theme') || 'dark';
+      var l = localStorage.getItem('codelab.lang') || 'ar';
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    } catch (e) {}
+  </script>
+  <script type="importmap">
+    { "imports": {
+      "three": "./vendor/three/three.module.min.js",
+      "three/addons/": "./vendor/three/addons/"
+    } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-screen="landing">
+<div id="app">
+
+  <header id="topbar" class="topbar">
+    <div class="brand" dir="ltr">
+      <span class="brand__mark" aria-hidden="true">&lt;/&gt;</span>
+      <span class="brand__name">CODE <b>LAB</b></span>
+    </div>
+    <div class="topbar__tools">
+      <div class="langs glass" role="group" data-i18n-label="language">
+        <button type="button" data-lang="ar" lang="ar">AR</button>
+        <button type="button" data-lang="fr" lang="fr">FR</button>
+        <button type="button" data-lang="en" lang="en">EN</button>
+      </div>
+      <button type="button" id="themeToggle" class="icon-btn glass">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="landing" class="landing">
+    <div class="landing__bg" aria-hidden="true">
+      <span class="orb orb--a"></span><span class="orb orb--b"></span><span class="orb orb--c"></span>
+      <span class="grid-floor"></span>
+      <span class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="hero">
+      <p class="hero__eyebrow" data-i18n="eyebrow"></p>
+      <h1 class="hero__title" data-i18n="title">إبدأ الرقص مع فريق Code Lab</h1>
+      <p class="hero__subtitle" data-i18n="subtitle"></p>
+      <div class="hero__cta">
+        <button type="button" id="start" class="btn3d" disabled>
+          <span class="btn3d__shadow" aria-hidden="true"></span>
+          <span class="btn3d__edge" aria-hidden="true"></span>
+          <span class="btn3d__face"><span data-i18n="cta">ابدأ الرقص الآن 💃</span></span>
+        </button>
+      </div>
+      <ul class="chips">
+        <li class="glass" data-i18n="chipDancers"></li>
+        <li class="glass" data-i18n="chipSync"></li>
+        <li class="glass" data-i18n="chipStage"></li>
+      </ul>
+    </div>
+  </main>
+
+  <section id="stage" class="stage" hidden>
+    <canvas id="scene" role="img" data-i18n-label="stageLabel"></canvas>
+    <div id="tags" class="tags"></div>
+
+    <p id="rotateHint" class="hint glass" data-i18n="rotate" hidden></p>
+
+    <div id="loading" class="overlay" hidden>
+      <div class="card glass" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <p id="loadingText" data-i18n="loading"></p>
+        <div class="bar"><i id="loadingBar"></i></div>
+        <small id="loadingPercent" dir="ltr"></small>
+      </div>
+    </div>
+
+    <div id="error" class="overlay" hidden>
+      <div class="card glass" role="alert">
+        <p id="errorText"></p>
+        <button type="button" id="retry" class="pill pill--primary" data-i18n="retry"></button>
+      </div>
+    </div>
+
+    <div id="songDialog" class="overlay overlay--soft" hidden>
+      <div class="card card--song glass" role="dialog" aria-modal="false" aria-labelledby="songTitle">
+        <button type="button" id="closeSongs" class="card__close" data-i18n-label="close">✕</button>
+        <h2 id="songTitle"><span aria-hidden="true">🎵 </span><span data-i18n="songTitle"></span></h2>
+        <p data-i18n="songText"></p>
+        <p id="songError" class="card__error" data-i18n="songBad" hidden></p>
+        <ul id="songList" class="songs"></ul>
+        <button type="button" id="chooseSong" class="pill pill--primary" data-i18n="songAdd"></button>
+      </div>
+    </div>
+    <input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden>
+
+    <div id="panel" class="panel glass">
+      <div class="timeline" dir="ltr">
+        <span id="timeNow">0:00</span>
+        <input type="range" id="progress" min="0" max="1000" value="0" step="1" data-i18n-label="progress">
+        <span id="timeTotal">0:00</span>
+      </div>
+      <div class="controls">
+        <button type="button" id="home" class="icon-btn" data-i18n-label="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7.5L21 11M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg>
+        </button>
+        <div class="transport" dir="ltr">
+          <button type="button" id="back10" class="icon-btn icon-btn--skip" data-i18n-label="back10">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 3.5v5h5"/><text x="12.2" y="15.2">10</text></svg>
+          </button>
+          <button type="button" id="play" class="icon-btn icon-btn--play" data-state="paused">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <button type="button" id="fwd10" class="icon-btn icon-btn--skip" data-i18n-label="fwd10">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5v5h-5"/><text x="11.8" y="15.2">10</text></svg>
+          </button>
+        </div>
+        <div class="volume">
+          <button type="button" id="mute" class="icon-btn" data-state="on">
+            <svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L13 5v14l-5.500-4.500H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>
+            <svg class="i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L13 5v14l-5.500-4.500H4zM16.5 9.500l5 5M21.500 9.500l-5 5"/></svg>
+          </button>
+          <input type="range" id="volume" min="0" max="100" value="80" data-i18n-label="volume" dir="ltr">
+        </div>
+        <button type="button" id="camera" class="icon-btn icon-btn--wide" data-i18n-label="camera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <span id="viewName"></span>
+        </button>
+        <button type="button" id="loadSong" class="icon-btn" data-i18n-label="songs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2.5v12"/><circle cx="6.500" cy="18" r="2.5"/><circle cx="17.500" cy="15.500" r="2.5"/></svg>
+        </button>
+        <button type="button" id="fullscreen" class="icon-btn" data-state="off">
+          <svg class="i-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+          <svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<noscript><p class="notice">This experience needs JavaScript. / هذه التجربة تحتاج إلى JavaScript.</p></noscript>
+<script>
+  if (location.protocol === 'file:') {
+    document.body.insertAdjacentHTML('beforeend',
+      '<p class="notice" dir="ltr">Open this site through a local server, not by double-clicking: run <code>python3 -m http.server 8080</code> in the project folder, then visit <code>http://localhost:8080</code>.</p>');
+  }
+</script>
+</body>
+</html>

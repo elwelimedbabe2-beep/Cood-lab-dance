@@ -1,0 +1,7 @@
+.DS_Store
+# written by a VS Code extension, not part of the site
+.github/modernize/
+# original video files; the site only uses the audio extracted from them
+assets/audio/Afro Tropical.mp3
+assets/audio/Dame Hombro.mp3
+assets/audio/a.mp3

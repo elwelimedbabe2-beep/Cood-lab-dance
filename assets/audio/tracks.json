@@ -1,0 +1,8 @@
+{
+  "default": "a",
+  "tracks": [
+    { "id": "a", "title": "a", "artist": "", "file": "a.m4a", "bpm": 122 },
+    { "id": "afro-tropical", "title": "Afro Tropical", "artist": "IVANN", "file": "afro-tropical.m4a", "bpm": 120 },
+    { "id": "dame-hombro", "title": "Dame Hombro", "artist": "LUCKY DREAM", "file": "dame-hombro.m4a", "bpm": 118 }
+  ]
+}
